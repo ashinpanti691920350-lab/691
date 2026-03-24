@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>အုန်းတော အောင်စာရင်းမှတ်တမ်း</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dom-to-image-more/2.9.5/dom-to-image-more.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pyidaungsu:wght@400;700&display=swap');
+        
+        body { 
+            font-family: 'Pyidaungsu', 'Myanmar3', 'Unicode', sans-serif; 
+            background: #f4f4f4; 
+            margin: 0; 
+            padding: 10px; 
+            display: flex; 
+            justify-content: center; 
+            min-height: 100vh; 
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container { background: white; width: 100%; max-width: 500px; padding: 15px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); box-sizing: border-box; position: relative; }
+        
+        .fixed-header { text-align: center; margin-bottom: 20px; }
+        .logo-box { width: 100px; height: 100px; margin: 0 auto 12px; border-radius: 50%; overflow: hidden; border: 3px solid #8e1b1b; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .logo-box img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .header-text h3 { font-size: 13px; color: #004aad; margin: 2px 0; }
+        .header-text h2 { font-size: 14px; color: #8e1b1b; margin: 3px 0; line-height: 1.4; }
+        
+        .title-shape { 
+            background: #8e1b1b; color: white; padding: 8px 20px; 
+            border-radius: 50px; display: inline-block; margin: 10px 0;
+            box-shadow: 0 4px 8px rgba(142, 27, 27, 0.3);
+            font-size: 18px; font-weight: bold;
+        }
+
+        .date-text { font-size: 13px; color: #555; margin-bottom: 10px; font-weight: bold; }
+
+        .search-area { background: #fffdf2; padding: 20px; border-radius: 20px; border: 4px solid #8e1b1b; margin-bottom: 20px; }
+        label { font-weight: bold; font-size: 14px; color: #333; display: block; margin-bottom: 8px; }
+        select, input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 10px; font-size: 16px; font-family: inherit; box-sizing: border-box; background: white; }
+        
+        .main-btn { width: 100%; padding: 14px; background: #8e1b1b; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; font-family: inherit; transition: 0.3s; }
+        .main-btn:active { transform: scale(0.98); background: #6b1414; }
+        
+        .save-btn { background: #27ae60; margin-top: 15px; display: none; }
+
+        #displayArea { display: none; margin-top: 20px; }
+        
+        /* Capture Area Styling - Blue Border added */
+        .capture-wrapper { 
+            background: #fffdf2; padding: 25px 15px; border-radius: 35px; 
+            border: 8px solid #004aad; /* Blue Border */
+            position: relative; box-sizing: border-box; width: 100%; overflow: hidden; 
+        }
+        
+        .result-card { border: 2px solid #8e1b1b; border-radius: 20px; overflow: hidden; background: white; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .result-header-bar { background: linear-gradient(135deg, #8e1b1b, #c0392b); color: white; text-align: center; padding: 12px; font-weight: bold; font-size: 15px; }
+        
+        .data-row { display: flex; padding: 11px 15px; border-bottom: 1px solid #f0f0f0; align-items: center; }
+        .label-text { width: 40%; color: #666; font-size: 13px; font-weight: bold; }
+        .value-text { width: 60%; font-weight: bold; text-align: right; font-size: 15px; color: #111; }
+        
+        .badge { display: inline-block; padding: 4px 12px; border-radius: 50px; color: white; font-size: 12px; }
+        .bg-purple { background: #8e44ad; }
+        .bg-green { background: #27ae60; }
+        .bg-orange { background: #e67e22; }
+        
+        /* Stats Section Styling */
+        .stats-section { margin-top: 20px; padding: 5px; border-top: 2px dashed #004aad; }
+        .stats-title { 
+            background: #8e1b1b; color: white; padding: 6px 10px; 
+            border-radius: 8px; font-size: 10.5px; font-weight: bold; 
+            text-align: center; margin-bottom: 10px; line-height: 1.5;
+        }
+        
+        .table-container { overflow: hidden; width: 100%; border: 1px solid #004aad; border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; font-size: 10px; background: white; table-layout: fixed; }
+        th { background: #004aad; color: white; padding: 5px 1px; border: 1px solid #ddd; font-weight: bold; }
+        td { padding: 6px 1px; text-align: center; border: 1px solid #ddd; font-weight: bold; word-wrap: break-word; }
+        .total-row { background: #f9f9f9 !important; font-weight: bold; color: #004aad; }
+
+        /* Signature - Smaller & Adjusted */
+        .signature-box { text-align: center; margin-top: 5px; padding: 0 5px; }
+        .sig-img { width: 65px; height: auto; margin-bottom: -10px; mix-blend-mode: multiply; filter: contrast(1.1); }
+        .sig-text { font-size: 9.5px; color: #111; line-height: 1.3; font-weight: bold; margin-top: 0; }
+
+        .anjali { text-align: center; padding: 10px 0 5px; font-size: 18px; }
+        #error-box { display: none; margin-top: 20px; }
+        .error-msg { color: #e74c3c; text-align: center; padding: 15px; font-weight: bold; background: #fee; border-radius: 10px; border: 1px solid #e74c3c; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="searchUI">
+        <div class="fixed-header">
+            <div class="logo-box"><img src="https://i.ibb.co/FqNVByJH/logo.jpg" alt="Logo"></div>
+            <div class="header-text">
+                <h3>နေပြည်တော်၊ ပျဉ်းမနားမြို့၊ ရွာကောက်ရပ်</h3>
+                <h2>မဟာဓမ္မိကာရာမအုန်းတောပရိယတ္တိစာသင်တိုက်</h2>
+                <div class="title-shape">ပရိယတ္တိသဒ္ဓမ္မာနုဂ္ဂဟစာမေးပွဲ‌အောင်စာရင်း</div>
+                <div class="date-text">၁၃၈၇-ခုနှစ်၊ တပေါင်းလ္ဆုတ် (၁၃)ရက်၊<br>(15-3-2026) တနင်္ဂနွေနေ့</div>
+            </div>
+        </div>
+
+        <div class="search-area">
+            <label>အတန်းရွေးချယ်ပါ</label>
+            <select id="grade">
+                <option value="ပထမကြီးတန်း">ပထမကြီးတန်း</option>
+                <option value="ပထမလတ်တန်း">ပထမလတ်တန်း</option>
+                <option value="ပထမငယ်တန်း">ပထမငယ်တန်း</option>
+                <option value="အခြေပြုမူလတန်း">အခြေပြုမူလတန်း</option>
+                <option value="မူလေးတန်း">မူလေးတန်း</option>
+                <option value="မူကြိုတန်း">မူကြိုတန်း</option>
+            </select>
+            <label>ခုံအမှတ်ရိုက်ထည့်ပါ (ဥပမာ- ၂၂ သို့မဟုတ် 22)</label>
+            <input type="text" id="roll" placeholder="ဂဏန်းသာ ရိုက်ထည့်ပါ" inputmode="numeric">
+            <button class="main-btn" onclick="search()">အောင်စာရင်းရှာမည်</button>
+        </div>
+    </div>
+
+    <div id="error-box">
+        <div class="error-msg" id="errorMessage"></div>
+        <div id="statsOnlyArea"></div>
+    </div>
+
+    <div id="displayArea">
+        <div id="captureArea" class="capture-wrapper">
+            <div class="fixed-header">
+                <div class="logo-box"><img src="https://i.ibb.co/FqNVByJH/logo.jpg" crossorigin="anonymous"></div>
+                <div class="header-text">
+                    <h2 style="font-size: 11px; margin:0;">မဟာဓမ္မိကာရာမအုန်းတောပရိယတ္တိစာသင်တိုက်</h2>
+                    <div class="title-shape" style="font-size: 14px; padding: 5px 15px; margin: 5px 0;">ပရိယတ္တိသဒ္ဓမ္မာနုဂ္ဂဟစာမေးပွဲ‌အောင်စာရင်း</div>
+                    <div class="date-text" style="font-size: 10px;">၁၃၈၇-ခုနှစ်၊ တပေါင်းလ္ဆုတ် (၁၃)ရက်၊ (15-3-2026)</div>
+                </div>
+            </div>
+
+            <div class="result-card" id="cardElement">
+                <div class="result-header-bar">🎊 သာဓု... အောင်မြင်တော်မူပါသည် 🎊</div>
+                <div id="resultContent"></div>
+            </div>
+
+            <div class="stats-section" id="statsTable">
+                <div class="stats-title">
+                    စာရင်းသွင်း/ဖြေဆို/ပျက်ကွက်/အောင်မြင်/ကျရှုံးစာရင်းပေါင်းချုပ်
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width:10%">စဉ်</th>
+                                <th style="width:20%">အတန်း</th>
+                                <th>စာရင်းရှိ</th>
+                                <th>ဖြေ</th>
+                                <th>ပျက်</th>
+                                <th>အောင်</th>
+                                <th>ရှုံး</th>
+                                <th>အောင်%</th>
+                                <th>ကျ%</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>၁</td><td>ပထမကြီး</td><td>၁၁</td><td>၁၁</td><td>၀</td><td>၀</td><td>၁၁</td><td>၀%</td><td>၁၀၀%</td></tr>
+                            <tr><td>၂</td><td>ပထမလတ်</td><td>၁၅</td><td>၁၅</td><td>၀</td><td>၂</td><td>၁၃</td><td>၁၃%</td><td>၈၇%</td></tr>
+                            <tr><td>၃</td><td>ပထမငယ်</td><td>၁၉</td><td>၁၉</td><td>၀</td><td>၁၀</td><td>၉</td><td>၅၃%</td><td>၄၇%</td></tr>
+                            <tr><td>၄</td><td>အခြေပြုမူလ</td><td>၃၀</td><td>၃၀</td><td>၀</td><td>၂၀</td><td>၁၀</td><td>၆၇%</td><td>၃၃%</td></tr>
+                            <tr><td>၅</td><td>မူလေးတန်း</td><td>၁၂</td><td>၁၂</td><td>၀</td><td>၇</td><td>၅</td><td>၅၈%</td><td>၄၂%</td></tr>
+                            <tr><td>၆</td><td>မူကြိုတန်း</td><td>၃၅</td><td>၃၅</td><td>၀</td><td>၁၉</td><td>၁၆</td><td>၅၄%</td><td>၄၆%</td></tr>
+                            <tr class="total-row"><td colspan="2">စုစုပေါင်း</td><td>၁၂၂</td><td>၁၂၂</td><td>၀</td><td>၅၈</td><td>၆၄</td><td>၄၈%</td><td>၅၂%</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="signature-box">
+                    <img src="https://i.ibb.co/zVThFgRC/signature.png" class="sig-img" crossorigin="anonymous">
+                    <div class="sig-text">
+                        ဘဒ္ဒန္တတိဿ - ဦးစီးပဓာနနာယက<br>
+                        သာသနဓဇဓမ္မာစရိယ - အဂ္ဂမဟာဂန္ထဝါစကပဏ္ဍိတ<br>
+                        နိုင်ငံတော်ဗဟိုသံဃာ့ဝန်ဆောင်<br>
+                        ဥပ္ပါတသန္တိစေတီတော်မြတ်ကြီး၏ဩဝါဒါစရိယ
+                    </div>
+                </div>
+            </div>
+
+            <div class="anjali">🙏 🙏 🙏</div>
+        </div>
+        
+        <button class="main-btn save-btn" id="saveBtn" onclick="saveAsImage()">💾 ပုံသိမ်းမည် (Direct Download)</button>
+    </div>
+</div>
+
+<script>
+    // [Data array Remains Unchanged]
+    const data = [
+        {g:"ပထမလတ်တန်း", s:1, r:"22", p:"နား", n:"ဦးနန္ဒမာလာ", a:"၂၆/၆", f:"ဦးသာအောင်", m:"ဒေါ်စောမြိုင်", z:"မလှိုင်/ထန်းပင်ကန်", res:"ပထမ"},
+        {g:"ပထမလတ်တန်း", s:2, r:"19", p:"နား", n:"ဦးမေဓာနန္ဒ", a:"၂၂/၃", f:"ဦးကျော်သိန်း", m:"ဒေါ်ဝင်းကြည်", z:"မိတ္ထီလာ/အုတ်နှဲဘုတ်", res:"ဒုတိယ"},
+        {g:"ပထမငယ်တန်း", s:1, r:"24", p:"နား", n:"ရှင်သုမန", a:"၁၇", f:"ဦးမျိုးမင်းအောင်", m:"ဒေါ်ချောစုလှိုင်", z:"မြို့သစ်/ဆားတဲ", res:"ပထမ"},
+        {g:"ပထမငယ်တန်း", s:2, r:"19", p:"နား", n:"ရှင်ဝါသေဋ္ဌ", a:"၁၈", f:"ဦးနိုင်ဇော်", m:"ဒေါ်မိုးသူ", z:"ကပတ/ထန်းတောရိုး", res:"ဒုတိယ"},
+        {g:"ပထမငယ်တန်း", s:3, r:"10", p:"နား", n:"ရှင်ဉာဏဝံသ", a:"၁၇", f:"ဦးကျော်လေး", m:"ဒေါ်ခင်သန်းဋ္ဌေး", z:"မလှိုင်/ချောင်းဆုံ", res:"တတိယ"},
+        {g:"ပထမငယ်တန်း", s:4, r:"5", p:"နား", n:"ဦးနန္ဒိယ", a:"၂၂/၁", f:"ဦးမျိုးမြင့်စိုး", m:"ဒေါ်သူဇာခိုင်", z:"ရွှေညောင်/နန်းကွက်", res:"အောင်"},
+        {g:"ပထမငယ်တန်း", s:5, r:"12", p:"နား", n:"ရှင်သုဇာတ", a:"၁၇", f:"ဦးမြင့်သိန်း", m:"ဒေါ်ဆန်းယု", z:"ပျဉ်းမနား/အောင်ဘိသိပ်", res:"အောင်"},
+        {g:"ပထမငယ်တန်း", s:6, r:"16", p:"နား", n:"ရှင်သုန္ဒရ", a:"၁၈", f:"ဦးဇော်မိုးအောင်", m:"ဒေါ်ကြည်ကြည်ဝင်း", z:"မြစ်သား/လ္ခုပ်ကုန်း", res:"အောင်"},
+        {g:"ပထမငယ်တန်း", s:7, r:"2", p:"နား", n:"ရှင်နန္ဒမာလာ", a:"၁၆", f:"ဦးလင်းသူ", m:"ဒေါ်ပန်းအိဖြိုး", z:"ပဲခူး/ဒိုက်ဦး", res:"အောင်"},
+        {g:"ပထမငယ်တန်း", s:8, r:"9", p:"နား", n:"ရှင်မာနိတ", a:"၁၆", f:"ဦးစန်းလွင်", m:"ဒေါ်မိုးခိုင်", z:"ရေစကြို/ကျွန်ဘိုပင်", res:"အောင်"},
+        {g:"ပထမငယ်တန်း", s:9, r:"21", p:"နား", n:"ရှင်အာဒိစ္စဝံသ", a:"၁၆", f:"ဦးတင်မောင်ဝင်း", m:"ဒေါ်ဝင်းယု", z:"ပုလော/မှော်ကြောင်း", res:"အောင်"},
+        {g:"ပထမငယ်တန်း", s:10, r:"14", p:"နား", n:"ရှင်ဉာဏိန္ဒ", a:"၁၈", f:"ဦးမြင့်ဆွေ", m:"ဒေါ်လှလှစန်း", z:"ပျဉ်းမနား/ဆင်သေ", res:"အောင်"},
+        {g:"အခြေပြုမူလတန်း", s:1, r:"37", p:"နား", n:"ရှင်သောပါက", a:"၁၄", f:"ဦးအေးမင်းထွန်း", m:"ဒေါ်ချိုမာဦး", z:"မြစ်သား/လက္ခုပ်ကုန်း", res:"ပထမ"},
+        {g:"အခြေပြုမူလတန်း", s:2, r:"31", p:"နား", n:"ရှင်မဏ္ဍလ", a:"၁၅", f:"ဦးစိုးမင်းထွန်း", m:"ဒေါ်သွယ်သွယ်အောင်", z:"ပျဉ်းမနား/ဂဲကြီးသာစည်", res:"ဒုတိယ"},
+        {g:"အခြေပြုမူလတန်း", s:3, r:"43", p:"နား", n:"ရှင်တေဇ", a:"၁၇", f:"ဦးတင်မောင်ထွန်း", m:"ဒေါ်မာမာခိုင်", z:"ပြင်ဦးလွင်/သရဖူ", res:"တတိယ"},
+        {g:"အခြေပြုမူလတန်း", s:4, r:"35", p:"နား", n:"ရှင်ဇာဂရ", a:"၁၆", f:"ဦးကျော်ခင်", m:"ဒေါ်သီတာဦး", z:"ပင်လယ်ဘူး/တံတားကိုင်း", res:"အောင်"},
+        {g:"အခြေပြုမူလတန်း", s:5, r:"17", p:"နား", n:"ရှင်ဇောတိပါလ", a:"၁၅", f:"ဦးအိုက်လူ", m:"ဒေါ်အေလွေ", z:"မိုင်းကိုင်/ကုန်ပေါ", res:"အောင်"},
+        {g:"အခြေပြုမူလတန်း", s:6, r:"20", p:"နား", n:"ရှင်သောပါက", a:"၁၅", f:"ဦးယဉ်မင်းထွန်း", m:"ဒေါ်သန္တာလှိုင်", z:"မြင်းခြံ/ခင်မကန်", res:"အောင်"},
+        {g:"အခြေပြုမူလတန်း", s:7, r:"36", p:"နား", n:"ရှင်ဇောတိက", a:"၁၅", f:"ဦးထွန်းလင်း", m:"ဒေါ်စပယ်", z:"မြစ်သား/လ္ခုပ်ကုန်း", res:"အောင်"},
+        {g:"အခြေပြုမူလတန်း", s:8, r:"40", p:"နား", n:"ရှင်မာနိတာနန္ဒ", a:"၁၅", f:"ဦးနေလ", m:"ဒေါ်စန်းအေး", z:"နမ္မတူ/ပန်ကွတ်", res:"အောင်"},
+        {g:"အခြေပြုမူလတန်း", s:9, r:"18", p:"နား", n:"ရှင်ဓမ္မသာမိ", a:"၁၇", f:"ဦးလှိုင်းဦး", m:"ဒေါ်နန်းယွန်း", z:"မိုင်းရယ်/နမ့်ဆိမ်", res:"အောင်"},
+        {g:"အခြေပြုမူလတန်း", s:10, r:"41", p:"နား", n:"ရှင်သောမန", a:"၁၇", f:"ဦးစိုးခိုင်", m:"ဒေါ်မာချို", z:"ရမည်းသင်း/မှန်စီ", res:"အောင်"},
+        {g:"အခြေပြုမူလတန်း", s:11, r:"38", p:"နား", n:"ရှင်ဓမ္မာနန္ဒ", a:"၁၁", f:"ဦးနေလ", m:"ဒေါ်စန်းအေး", z:"နမ္မတူ/ပန်ကွတ်", res:"အောင်"},
+        {g:"အခြေပြုမူလတန်း", s:12, r:"23", p:"နား", n:"ရှင်ဥက္ကဌ", a:"၁၅", f:"ဦးလှကျော်", m:"ဒေါ်နော်ကယ်ရီဖော်", z:"လယ်ဝေး/ကွမ်းခြံ", res:"အောင်"},
+        {g:"အခြေပြုမူလတန်း", s:13, r:"26", p:"နား", n:"ရှင်အဂ္ဂဓမ္မ", a:"၁၅", f:"ဦးစံပေါ", m:"ဒေါ်ရီစိန်", z:"ကပတ/အိုင်လျာ", res:"အောင်"},
+        {g:"အခြေပြုမူလတန်း", s:14, r:"24", p:"နား", n:"ရှင်သဇ္ဇန", a:"၁၄", f:"ဦးအောင်နိုင်လင်း", m:"ဒေါ်ဖြူနု", z:"လယ်ဝေး/ငှက်ပျောတော", res:"အောင်"},
+        {g:"အခြေပြုမူလတန်း", s:15, r:"33", p:"နား", n:"ရှင်ကုမုဒ", a:"၁၃", f:"ဦးအောင်ကိုထွေး", m:"ဒေါ်သက်သက်မာ", z:"တသ/လက်သည်းကျင်", res:"အောင်"},
+        {g:"အခြေပြုမူလတန်း", s:16, r:"27", p:"နား", n:"ရှင်ရေဝတ", a:"၁၆", f:"ဦးမောင်ညို", m:"ဒေါ်စီခိုင်", z:"နတ်မောက်/ကျွန်းတော", res:"အောင်"},
+        {g:"အခြေပြုမူလတန်း", s:17, r:"22", p:"နား", n:"ရှင်ဓမ္မာနန္ဒ", a:"၁၄", f:"ဦးအိုက်လွေ", m:"ဒေါ်အေးအပ်", z:"မိုင်းရယ်/ဟွေပေါက်", res:"အောင်"},
+        {g:"အခြေပြုမူလတန်း", s:18, r:"47", p:"နား", n:"ရှင်နန္ဒိယ", a:"၁၃", f:"ဦးအောင်နိုင်လင်း", m:"ဒေါ်ခိုင်ခင်ဦး", z:"နတ်မောက်/တောင်ကန်", res:"အောင်"},
+        {g:"အခြေပြုမူလတန်း", s:19, r:"19", p:"နား", n:"ရှင်ဓမ္မသာမိ", a:"၁၆", f:"ဦးသန်းစိုးလင်း", m:"ဒေါ်ဝေဝေထူး", z:"ပျဉ်းမနား/ရွှေချီ", res:"အောင်"},
+        {g:"အခြေပြုမူလတန်း", s:20, r:"21", p:"နား", n:"ရှင်ဇာနေယျ", a:"၁၇", f:"ဦးမြင့်ရွှေ", m:"ဒေါ်နွဲ့", z:"ပင်လယ်ဘူး/တံတားကိုင်း", res:"အောင်"},
+        {g:"မူလေးတန်း", s:1, r:"1", p:"မူလေး", n:"ရှင်ဝိစာရ", a:"၁၉", f:"ဦးအုန်းနိုင်", m:"ဒေါ်တင်မိုး", z:"ပျဉ်းမနား/ရစ်ပြုတ်", res:"ပထမ"},
+        {g:"မူလေးတန်း", s:2, r:"12", p:"မူလေး", n:"ရှင်အာစိဏ္ဏ", a:"၁၂", f:"ဦးအောင်ကိုဦး", m:"ဒေါ်ခင်ရွှေငြိမ်း", z:"မိတ္ထီလာ/အုတ်နှဲဘုတ်", res:"ဒုတိယ"},
+        {g:"မူလေးတန်း", s:3, r:"7", p:"မူလေး", n:"ရှင်ဩဘာသ", a:"၁၄", f:"ဦးမြင့်ဦး", m:"ဒေါ်အေးအေးမူ", z:"လယ်ဝေး/ကြိမ်မြောင်", res:"တတိယ"},
+        {g:"မူလေးတန်း", s:4, r:"8", p:"မူလေး", n:"ရှင်ပညာသာမိ", a:"၁၄", f:"ဦးကိုနိုင်", m:"ဒေါ်သန်းသန်းမော်", z:"လယ်ဝေး/ငှက်ပျောတော", res:"အောင်"},
+        {g:"မူလေးတန်း", s:5, r:"2", p:"မူလေး", n:"ရှင်အဘိဝံသ", a:"၁၅", f:"ဦးအောင်မျိုးဝင်း", m:"ဒေါ်ချိုလင်း", z:"ပျဉ်းမနား/ဆင်သေ", res:"အောင်"},
+        {g:"မူလေးတန်း", s:6, r:"9", p:"မူလေး", n:"ရှင်ဣန္ဒက", a:"၁၄", f:"ဦးနိုင်စိုး", m:"ဒေါ်သန်းသန်းမော်", z:"လယ်ဝေး/ကြိုးပင်သာ", res:"အောင်"},
+        {g:"မူလေးတန်း", s:7, r:"3", p:"မူလေး", n:"ရှင်ဝဏ္ဏိတ", a:"၁၅", f:"ဦးစံလေး", m:"ဒေါ်အိုင်", z:"တာမိုးညဲ/ဟိုဝမ်", res:"အောင်"},
+        {g:"မူကြိုတန်း", s:1, r:"5", p:"ကြို", n:"ရှင်ဇောတိပါလ", a:"၁၄", f:"ဦကျော်စိုးနိုင်", m:"ဒေါ်အေးစန်း", z:"ပျော်ဘွယ်/ကျောက်ဆည်", res:"ပထမ"},
+        {g:"မူကြိုတန်း", s:2, r:"6", p:"ကြို", n:"ရှင်ဩဘာသ", a:"၁၄", f:"ဦးကျော်လင်း", m:"ဒေါ်ညိုညိုမာ", z:"ဥတ္တရသီရိ/ဆည်ကန်", res:"ဒုတိယ"},
+        {g:"မူကြိုတန်း", s:3, r:"13", p:"ကြို", n:"ရှင်နန္ဒောဘာသ", a:"၁၃", f:"ဦးဖိုးနီ", m:"ဒေါ်သန်းဆင့်", z:"မြင်းခြံ/ပျော်ဘွယ်", res:"တတိယ"},
+        {g:"မူကြိုတန်း", s:4, r:"24", p:"ကြို", n:"ရှင်ဥတ္တမသာရ", a:"၁၂", f:"ဦးစိုးသန့်", m:"ဒေါ်ဖြူဖွေး", z:"လယ်ဝေး/ပေါက်မြိုင်", res:"အောင်"},
+        {g:"မူကြိုတန်း", s:5, r:"29", p:"ကြို", n:"ရှင်သောဏ", a:"၁၁", f:"ဦးအိုက်ဂို့", m:"ဒေါ်လွန်မယ်", z:"တာမိုးညဲ/တက္ကနိုင်း", res:"အောင်"},
+        {g:"မူကြိုတန်း", s:6, r:"4", p:"ကြို", n:"ရှင်ကိတ္တိသာရ", a:"၁၄", f:"ဦးတတူး", m:"ဒေါ်နင်လေး", z:"နောင်တရား/ကောင်းဝိုင်", res:"အောင်"},
+        {g:"မူကြိုတန်း", s:7, r:"15", p:"ကြို", n:"ရှင်သီဟ", a:"၁၃", f:"ဦးမြခိုင်", m:"ဒေါ်တင်တင်ညို", z:"ဇေယျဝတီ/ကျောင်းစု", res:"အောင်"},
+        {g:"မူကြိုတန်း", s:8, r:"9", p:"ကြို", n:"ရှင်သောပါက", a:"၁၄", f:"ဦးကြင်မောင်", m:"ဒေါ်ယဉ်အောင်", z:"ကပတ/ကစောက်", res:"အောင်"},
+        {g:"မူကြိုတန်း", s:9, r:"7", p:"ကြို", n:"ရှင်ရာဇဝံသ", a:"၁၄", f:"ဦးဆန်နု", m:"ဒေါ်အေယီင်", z:"မိုင်းရယ်/နမ့်ဆိမ်", res:"အောင်"},
+        {g:"မူကြိုတန်း", s:10, r:"23", p:"ကြို", n:"ရှင်တေဇနိယ", a:"၁၁", f:"ဦးရဲးရင့်အောင်", m:"ဒေါ်တင်မာအောင်", z:"ကပတ/ဇလင့်တောင်", res:"အောင်"},
+        {g:"မူကြိုတန်း", s:11, r:"1", p:"ကြို", n:"ရှင်စိတ္တပါလ", a:"၁၈", f:"ဦးပန္တ", m:"ဒေါ်အေးလာ", z:"မိုင်းကိုင်/ပန်ခမ်း", res:"အောင်"},
+        {g:"မူကြိုတန်း", s:12, r:"28", p:"ကြို", n:"ရှင်ယသော", a:"၁၁", f:"ဦးလုံးစုံ", m:"ဒေါ်အွန်း", z:"သီပေါ/ဝမ်ခုံး", res:"အောင်"},
+        {g:"မူကြိုတန်း", s:13, r:"33", p:"ကြို", n:"ရှင်ဇဋိလ", a:"၁၀", f:"ဦးမျိုးထူး", m:"ဒေါ်အိချော", z:"ပျဉ်းမနား/လေးအိမ်", res:"အောင်"},
+        {g:"မူကြိုတန်း", s:14, r:"18", p:"ကြို", n:"ရှင်ဣန္ဒေါဘာသ", a:"၁၃", f:"ဦးဟန်ထွန်း", m:"ဒေါ်ညိုပြာ", z:"မလှိုင်/ရွှေပေါ်ကျွန်း", res:"အောင်"},
+        {g:"မူကြိုတန်း", s:15, r:"21", p:"ကြို", n:"ရှင်နာရိန္ဒ", a:"၁၃", f:"ဦးအိုက်ထွန်း", m:"ဒေါ်အေးဆွေ", z:"သီပေါ/ဝမ်ခုံး", res:"အောင်"},
+        {g:"မူကြိုတန်း", s:16, r:"14", p:"ကြို", n:"ရှင်နန္ဒိယ", a:"၁၃", f:"ဦးအိုက်ထွန်း", m:"ဒေါ်နန်းဦး", z:"သီပေါ/ဝမ်ခုံး", res:"အောင်"},
+        {g:"မူကြိုတန်း", s:17, r:"11", p:"ကြို", n:"ရှင်မေတ္တာစာရ", a:"၁၃", f:"ဦးခိုင်စိုး", m:"ဒေါ်အိထွေး", z:"ဥတ္တရသီရိ/ဆည်ကန်", res:"အောင်"},
+        {g:"မူကြိုတန်း", s:18, r:"17", p:"ကြို", n:"ရှင်ကုဝေရ", a:"၁၃", f:"ဦးkoမွှေး", m:"ဒေါ်ဇာကြည်လင်း", z:"အင်းသာ/နှစ်ဆောင်မြိုင်", res:"အောင်"},
+        {g:"မူကြိုတန်း", s:19, r:"27", p:"ကြို", n:"ရှင်ဉာဏိက", a:"၁၂", f:"ဦးကျော်ဇေယျ", m:"ဒေါ်ဝေဝေလှိုင်", z:"သာဝတ္ထိ/အင်းသာ", res:"အောင်"}
+    ];
+
+    function toMM(n) { return n.toString().replace(/[0-9]/g, s => "၀၁၂၃၄၅၆၇၈၉"[s]); }
+    function toEN(n) { return n ? n.toString().replace(/[၀-၉]/g, s => "0123456789"["၀၁၂၃၄၅၆၇၈၉".indexOf(s)]) : ""; }
+
+    function search() {
+        const grade = document.getElementById('grade').value;
+        const input = document.getElementById('roll').value.trim();
+        const rollClean = toEN(input.replace(/[^\d၀-၉]/g, ''));
+        
+        const displayArea = document.getElementById('displayArea');
+        const errorBox = document.getElementById('error-box');
+        const errorMessage = document.getElementById('errorMessage');
+        const statsOnlyArea = document.getElementById('statsOnlyArea');
+        const cardElement = document.getElementById('cardElement');
+
+        if(grade === "ပထမကြီးတန်း") {
+            displayArea.style.display = 'block';
+            errorBox.style.display = 'none';
+            cardElement.innerHTML = `<div class="result-header-bar" style="background:#8e1b1b;">❌ ဤအတန်းတွင် အောင်မြင်သူ မရှိပါ။</div>`;
+            document.getElementById('resultContent').innerHTML = "";
+            displayArea.scrollIntoView({ behavior: 'smooth' });
+            return;
+        }
+
+        const result = data.find(x => x.g === grade && toEN(x.r) === rollClean);
+        
+        if(result) {
+            displayArea.style.display = 'block';
+            errorBox.style.display = 'none';
+            document.getElementById('saveBtn').style.display = 'block';
+            cardElement.innerHTML = `<div class="result-header-bar">🎊 သာဓု... အောင်မြင်တော်မူပါသည် 🎊</div><div id="resultContent"></div>`;
+            
+            document.getElementById('resultContent').innerHTML = `
+                <div class="data-row"><span class="label-text">📚 အတန်း</span><span class="value-text"><span class="badge bg-purple">${result.g}</span></span></div>
+                <div class="data-row"><span class="label-text">🔢 အောင်စဉ်</span><span class="value-text"><span class="badge bg-green">${toMM(result.s)}</span></span></div>
+                <div class="data-row"><span class="label-text">🔖 ခုံအမှတ်</span><span class="value-text"><span class="badge bg-orange">${result.p} - ${toMM(result.r)}</span></span></div>
+                <div class="data-row"><span class="label-text">🙏 ဘွဲ့</span><span class="value-text" style="color:#8e1b1b;">${result.n}</span></div>
+                <div class="data-row"><span class="label-text">🎂 သက်တော်</span><span class="value-text">${toMM(result.a)} နှစ်</span></div>
+                <div class="data-row"><span class="label-text">👤 ခမည်းတော်</span><span class="value-text">${result.f}</span></div>
+                <div class="data-row"><span class="label-text">👩 မယ်တော်</span><span class="value-text">${result.m}</span></div>
+                <div class="data-row"><span class="label-text">🏠 ဇာတိ</span><span class="value-text" style="font-size:11px;">${result.z}</span></div>
+                <div class="data-row"><span class="label-text">📝 မှတ်ချက်</span><span class="value-text"><span class="badge bg-green">${result.res}</span></span></div>
+            `;
+            displayArea.scrollIntoView({ behavior: 'smooth' });
+        } else {
+            displayArea.style.display = 'none';
+            errorBox.style.display = 'block';
+            errorMessage.innerHTML = "❌ အောင်စာရင်းတွင် မတွေ့ပါ။ ခုံအမှတ်ပြန်စစ်ပါ။";
+            statsOnlyArea.innerHTML = document.getElementById('statsTable').outerHTML;
+        }
+    }
+
+    async function saveAsImage() {
+        const area = document.getElementById('captureArea');
+        const saveBtn = document.getElementById('saveBtn');
+        saveBtn.innerText = "⏳ ပုံထုတ်နေသည်...";
+        saveBtn.disabled = true;
+
+        const options = {
+            quality: 1,
+            scale: 4, 
+            bgcolor: '#fffdf2',
+            style: { 'overflow': 'hidden' }
+        };
+
+        try {
+            const dataUrl = await domtoimage.toPng(area, options);
+            const link = document.createElement('a');
+            link.download = `OunTaw_Result_${Date.now()}.png`;
+            link.href = dataUrl;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            saveBtn.innerText = "💾 ပုံသိမ်းပြီးပါပြီ";
+            setTimeout(() => {
+                saveBtn.innerText = "💾 ပုံသိမ်းမည် (Direct Download)";
+                saveBtn.disabled = false;
+            }, 2000);
+
+        } catch (error) {
+            console.error(error);
+            alert('အမှားအယွင်းရှိပါသည်။ Chrome Browser ဖြင့် ပြန်လည်ကြိုးစားပါ။');
+            saveBtn.disabled = false;
+            saveBtn.innerText = "💾 ပုံသိမ်းမည် (Direct Download)";
+        }
+    }
+</script>
+</body>
+</html>
